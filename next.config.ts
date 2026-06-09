@@ -7,9 +7,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  // Pin the workspace root so a stray yarn.lock or package.json elsewhere
-  // on the learner's machine can't hijack Turbopack's module resolution.
-  turbopack: { root: process.cwd() },
+  // Set MACRO_ONLY=1 on a shared deployment (e.g. Vercel) to land visitors on
+  // the macro dashboard instead of the uigen app, whose auth/DB features
+  // aren't available on serverless SQLite.
+  async redirects() {
+    if (!process.env.MACRO_ONLY) return [];
+    return [{ source: "/", destination: "/macro", permanent: false }];
+  },
 };
 
 export default nextConfig;
